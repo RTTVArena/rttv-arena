@@ -1,9 +1,7 @@
-name: RT TV Arena APK
+name: Football Arena 26 AAB
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 jobs:
   build:
@@ -23,21 +21,20 @@ jobs:
       - name: Prepare game
         run: |
           mkdir -p www
-          cp RT_TV_Arena_V10*.html www/index.html
+          cp Football_Arena_26_V30_Geri.html www/index.html
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor-community/admob@7
-          npx cap init "RT TV Arena" com.rttvarena.game --web-dir www
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap init "Football Arena 26" com.rttvarena.game --web-dir www
           npx cap add android
-          sed -i '/<\/application>/i\    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7966484606235237~5047501366" />' android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
-      - name: Build APK
+      - name: Build AAB
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew bundleRelease
 
       - uses: actions/upload-artifact@v4
         with:
-          name: RT-TV-Arena
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Football-Arena-26
+          path: android/app/build/outputs/bundle/release/*.aab
