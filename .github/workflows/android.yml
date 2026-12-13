@@ -26,7 +26,8 @@ jobs:
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init "Football Arena 26" com.rttvarena.game --web-dir www
           npx cap add android
-          npx cap sync android
+          npx cap sync android; sed -i 's/minSdkVersion = 23/minSdkVersion = 24/' android/variables.gradle
+          
 
       - name: Build AAB
         run: |
