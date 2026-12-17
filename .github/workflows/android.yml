@@ -23,12 +23,33 @@ jobs:
           mkdir -p www
           cp Football_Arena_26_V30_Geri.html www/index.html
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --no-audit --no-fund --save-exact @capacitor/core@8.7.1 @capacitor/cli@8.7.1 @capacitor/android@8.7.1
           npx cap init "Football Arena 26" com.rttvarena.game --web-dir www
           npx cap add android
-          npx cap sync android; sed -i 's/minSdkVersion = 23/minSdkVersion = 24/' android/variables.gradle
-          
+          npx cap sync android
+      - name: Set and check release version
+        run: |
+          python3 - <<'PYTHON'
+          import re
+          from pathlib import Path
 
+          version_file = Path("android/app/build.gradle")
+          gradle = version_file.read_text()
+          gradle, code_count = re.subn(r"(?m)^(\s*versionCode\s*(?:=\s*)?)1\s*$", r"\g<1>2", gradle)
+          gradle, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?)"1\.0"\s*$', r'\g<1>"1.1"', gradle)
+          if (code_count, name_count) != (1, 1):
+              raise SystemExit("Unexpected Capacitor version template")
+          version_file.write_text(gradle)
+
+          variables = Path("android/variables.gradle").read_text()
+          for name, value in {"minSdkVersion": 24, "compileSdkVersion": 36, "targetSdkVersion": 36}.items():
+              if not re.search(rf"(?m)^\s*{name}\s*=\s*{value}\s*$", variables):
+                  raise SystemExit(f"Expected {name} = {value}")
+          if not re.search(r'applicationId\s*(?:=\s*)?"com\.rttvarena\.game"', gradle):
+              raise SystemExit("Unexpected package name")
+          PYTHON
+      - name: Install Android 36 platform
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Build AAB
         run: |
           cd android
